@@ -239,3 +239,6 @@ details.section[open] > .pli::before { transform: rotate(45deg); }
 .etape h2 { min-width: 0; }
 
 .pastille { flex: 0 1 auto; min-width: 0; max-width: 48%; overflow: hidden; text-overflow: ellipsis; }
+/* the open panel pushes the page down, never covers the sort / show buttons under it (cliquer_tout 18/12/2026) */
+.filtre-panneau, #f-pays .filtre-panneau { position: static; width: auto; max-height: 50vh; margin-top: 6px; box-shadow: none; }
+.barre-filtres { align-items: start; }
