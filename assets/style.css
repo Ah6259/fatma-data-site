@@ -182,3 +182,11 @@ body:not(.attente) #ouvrir-base { display: none; }
 .partager { border: 1px solid rgba(255,255,255,.45); background: transparent; border-radius: 999px; width: 44px; height: 44px; flex: 0 0 44px;
   display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; color: #fff; }
 .partager svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+
+/* video page (video/index.html) */
+.video-main { max-width: 520px; margin: 0 auto; padding: 18px 16px 8px; text-align: center; }
+.video-page h1 { font-size: 1.5rem; margin: 6px 0 8px; }
+.video-texte { margin: 0 0 14px; color: var(--doux); }
+.video-lecteur { display: block; width: 100%; max-width: 360px; height: auto; aspect-ratio: 9 / 16; margin: 0 auto 14px; border-radius: 16px; background: #0d2740; }
+.video-boutons { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.video-boutons a.bouton { text-decoration: none; display: inline-block; }
