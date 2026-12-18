@@ -13,6 +13,7 @@ body { margin: 0; background: var(--fond); color: var(--texte); font: 16px/1.5 s
 button, input { font: inherit; color: inherit; }
 h2 { font-size: 18px; margin: 0 0 12px; display: flex; align-items: center; gap: 10px; }
 h3 { font-size: 15px; margin: 18px 0 8px; color: var(--bleu); }
+a { color: var(--accent); }
 .num { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--bleu); color: #fff; font-size: 14px; flex: none; }
 
 .entete { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 12px;
