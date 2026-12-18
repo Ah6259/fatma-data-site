@@ -176,7 +176,7 @@ td.nombre { text-align: end; font-variant-numeric: tabular-nums; }
 .hero h1 { font-size: 1.7rem; line-height: 1.2; margin: 6px 0 8px; color: var(--accent); }
 .hero-phrase { margin: 0 0 14px; color: var(--doux); }
 .hero-chiffres .chiffre { font-size: 1.25rem; }
-body.attente main > section:not(.hero) { display: none; }
+body.attente main > section:not(.hero):not(#data) { display: none; }
 body:not(.attente) #ouvrir-base { display: none; }
 
 /* round « Share » button of the header (same as the other Clicvia sites, § 8) */
@@ -207,7 +207,7 @@ body:not(.attente) #ouvrir-base { display: none; }
 @media (max-width: 560px) { .barre-filtres { grid-template-columns: 1fr; } #f-pays .filtre-panneau { right: auto; left: 0; } }
 /* parts folded at the start (common rule § 66) */
 .etape h2 { margin: 0; }
-.pli { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-align: start; cursor: pointer; }
+.pli { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; white-space: normal; overflow-wrap: anywhere; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-align: start; cursor: pointer; }
 .pli::before { content: ""; width: 7px; height: 7px; border-right: 2px solid var(--doux); border-bottom: 2px solid var(--doux); transform: rotate(-45deg); flex: none; transition: transform .15s; }
 .pli[aria-expanded="true"]::before { transform: rotate(45deg); }
 .pli:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
@@ -231,3 +231,7 @@ body:not(.attente) #ouvrir-base { display: none; }
 .carte-entite .carte-texte { flex: 1; min-width: 0; }
 .carte-entite .titre { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .carte-entite .petit-lien { flex: none; font-size: 13px; }
+/* phone: a part's title never wider than the screen (telephone.mjs 19/12/2026: 473 px for 390) */
+.etape h2 { min-width: 0; }
+.pli > span:not(.num):not(.pastille) { min-width: 0; flex: 1 1 auto; }
+.pastille { flex: none; }

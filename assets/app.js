@@ -241,7 +241,8 @@
   // touch to open / close; what is open stays open during the visit; a menu link or « Open the database » opens its
   // part; printing opens everything
   var ouvertes = {};
-  try { ouvertes = JSON.parse(sessionStorage.getItem("fatma-parties") || "{}"); } catch (e) { ouvertes = {}; }
+  // the Companies part (search + filters) is open at the start: it is what the visitor came for
+  try { ouvertes = JSON.parse(sessionStorage.getItem("fatma-parties") || "{\"data\":true}"); } catch (e) { ouvertes = { data: true }; }
   function regler(section, ouvert) {
     var b = section.querySelector(".pli"); if (!b) return;
     b.setAttribute("aria-expanded", String(ouvert));
@@ -282,7 +283,7 @@
     pastille("t-perimetre", t(etat.perimetre));
     pastille("t-annees", String(etat.annees.length));
     pastille("t-variables", String(etat.variables.length));
-    pastille("t-couverture", D.entites.length + " companies");
+    pastille("t-couverture", String(D.entites.length));
   }
   window.addEventListener("beforeprint", function () {
     document.querySelectorAll("main > section.etape").forEach(function (s) { s.dataset.avantImpression = s.classList.contains("ouverte") ? "1" : ""; regler(s, true); });
