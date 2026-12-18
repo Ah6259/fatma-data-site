@@ -73,6 +73,10 @@
   if (bouton) bouton.addEventListener("click", function () {
     if (etat === "erreur") { location.reload(); return; }
     demarrer();
+    // at once: the Companies part (search + filters) is shown even while the data load, the page goes there
+    // (cliquer_tout 18/12/2026: a click during the loading did nothing visible for several seconds)
+    if (location.hash !== "#data") { try { history.replaceState(null, "", "#data"); } catch (e) { /* old browser */ } }
+    montrer("data");
     // the database is open: go to its first step (once loaded), so the button always does something visible
     (function aller(n) {
       // the address changes to #data: the visitor (and the common click check) always sees the button act
