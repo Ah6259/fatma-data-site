@@ -55,11 +55,28 @@
     window.open("https://wa.me/?text=" + encodeURIComponent(titre + " " + url), "_blank", "noopener");
   });
 
+  function montrer(id) {
+    var cible = document.getElementById(id);
+    if (cible && !cible.hidden) { try { cible.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { cible.scrollIntoView(); } }
+  }
+
+  // a menu link to the part already in the address (#coverage clicked twice) changes nothing for the browser:
+  // the part is shown again (cliquer_tout, 18/12/2026: « Coverage » click without effect)
+  document.addEventListener("click", function (e) {
+    var a = e.target && e.target.closest && e.target.closest('a[href^="#"]');
+    if (a && a.getAttribute("href").length > 1 && a.getAttribute("href") === location.hash) montrer(location.hash.slice(1));
+  });
+
   window.FATMA_DEMARRER = demarrer;
   var bouton = document.getElementById("ouvrir-base");
   if (bouton) bouton.addEventListener("click", function () {
     if (etat === "erreur") { location.reload(); return; }
     demarrer();
+    // the database is open: go to its first step (once loaded), so the button always does something visible
+    (function aller(n) {
+      if (etat === "pret") { montrer("data"); return; }
+      if (etat === "chargement" && n < 600) setTimeout(function () { aller(n + 1); }, 100);
+    })(0);
   });
   if (location.hash && location.hash !== "#") { demarrer(); return; }
   window.addEventListener("hashchange", demarrer);
