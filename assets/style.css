@@ -191,3 +191,43 @@ body:not(.attente) #ouvrir-base { display: none; }
 .video-lecteur { display: block; width: 100%; max-width: 360px; height: auto; aspect-ratio: 9 / 16; margin: 0 auto 14px; border-radius: 16px; background: #0d2740; }
 .video-boutons { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 .video-boutons a.bouton { text-decoration: none; display: inline-block; }
+/* Sector / Country: compact bar of drop-down buttons, as on the other Clicvia sites (19/12/2026) */
+.barre-filtres { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 14px; }
+.filtre { position: relative; min-width: 0; }
+.filtre[hidden] { display: none; }
+.filtre-bouton { display: block; width: 100%; min-height: 46px; text-align: start; padding: 8px 36px 8px 12px; border: 1px solid var(--bord); border-radius: 10px; background: var(--carte); color: var(--texte); font: inherit; cursor: pointer; position: relative; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.filtre-bouton::after { content: ""; position: absolute; right: 15px; top: 50%; width: 8px; height: 8px; border-right: 2px solid var(--doux); border-bottom: 2px solid var(--doux); transform: translateY(-70%) rotate(45deg); }
+.filtre-bouton[aria-expanded="true"]::after { transform: translateY(-30%) rotate(225deg); }
+.filtre-bouton:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.filtre-titre { font-size: 13px; color: var(--doux); margin-right: 4px; }
+.filtre-valeur { font-weight: 600; }
+.filtre-panneau { position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; width: min(560px, calc(100vw - 32px)); max-height: min(60vh, 420px); overflow: auto; padding: 12px; background: var(--carte); border: 1px solid var(--bord); border-radius: 12px; box-shadow: 0 10px 30px rgba(14, 34, 56, .18); }
+.filtre-panneau[hidden] { display: none; }
+#f-pays .filtre-panneau { left: auto; right: 0; }
+@media (max-width: 560px) { .barre-filtres { grid-template-columns: 1fr; } #f-pays .filtre-panneau { right: auto; left: 0; } }
+/* parts folded at the start (common rule § 66) */
+.etape h2 { margin: 0; }
+.pli { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-align: start; cursor: pointer; }
+.pli::before { content: ""; width: 7px; height: 7px; border-right: 2px solid var(--doux); border-bottom: 2px solid var(--doux); transform: rotate(-45deg); flex: none; transition: transform .15s; }
+.pli[aria-expanded="true"]::before { transform: rotate(45deg); }
+.pli:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.pastille { margin-inline-start: auto; font-size: 13px; font-weight: 600; color: var(--bleu); background: var(--bleu-clair); border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+.pastille[hidden] { display: none; }
+.etape { padding: 10px 16px; }
+.etape-corps { padding-top: 10px; }
+.etape-corps[hidden] { display: none; }
+/* company list: count, sort, show 10/20/50/All, page numbers (common rule § 60) */
+.barre-liste { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 4px 0 0; font-size: 14px; }
+.liste-compte { color: var(--doux); font-weight: 600; }
+.choix-liste { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.choix-titre { color: var(--doux); }
+.puce.mini { min-height: 32px; padding: 3px 11px; font-size: 13px; }
+.pages-liste { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.pages-liste[hidden] { display: none; }
+.pages-liste .puce[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+/* compact company card */
+.carte-entite { padding: 8px 12px; align-items: center; }
+.carte-entite input { margin-top: 0; }
+.carte-entite .carte-texte { flex: 1; min-width: 0; }
+.carte-entite .titre { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.carte-entite .petit-lien { flex: none; font-size: 13px; }

@@ -57,6 +57,7 @@
 
   function montrer(id) {
     var cible = document.getElementById(id);
+    if (cible && window.FATMA_OUVRIR) window.FATMA_OUVRIR(id);
     if (cible && !cible.hidden) { try { cible.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { cible.scrollIntoView(); } }
   }
 

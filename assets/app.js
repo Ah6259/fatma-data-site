@@ -166,11 +166,26 @@
     var q = $("recherche").value, boite = $("liste-entites"); boite.textContent = "";
     var trouvees = D.entites.filter(function (e) { return sonRecherche.trouve(clesEntites[e.code], q) && (!etat.pays.length || etat.pays.indexOf(e.pays) >= 0)
       && (!etat.secteurs.length || etat.secteurs.indexOf(e.type) >= 0); });
-    // grouped by sector: Islamic banks, Islamic windows of conventional banks, conventional banks, other companies
-    trouvees.sort(function (a, b) { return ORDRE_SECTEURS.indexOf(a.type) - ORDRE_SECTEURS.indexOf(b.type) || ((a.nom.en || a.nom.fr || "") < (b.nom.en || b.nom.fr || "") ? -1 : 1); });
+    // sort (common rule: every list can be sorted) — default: grouped by sector (Islamic banks, windows, conventional…)
+    function nomTri(e) { return (e.nom.en || e.nom.fr || e.sigle || e.code).toLowerCase(); }
+    var tris = {
+      secteur: function (a, b) { return ORDRE_SECTEURS.indexOf(a.type) - ORDRE_SECTEURS.indexOf(b.type) || (nomTri(a) < nomTri(b) ? -1 : 1); },
+      nom: function (a, b) { return nomTri(a) < nomTri(b) ? -1 : 1; },
+      pays: function (a, b) { return nomPays(a.pays) < nomPays(b.pays) ? -1 : nomPays(a.pays) > nomPays(b.pays) ? 1 : (nomTri(a) < nomTri(b) ? -1 : 1); },
+      valeurs: function (a, b) { return (nbVerifiees[b.code] || 0) - (nbVerifiees[a.code] || 0) || (nomTri(a) < nomTri(b) ? -1 : 1); }
+    };
+    trouvees.sort(tris[liste.tri] || tris.secteur);
+    // short list (common rule § 60): « Show 10 / 20 / 50 / All » kept on the device, page numbers under the list;
+    // a new search, filter or sort goes back to page 1
+    var signature = [q, etat.pays.join(), etat.secteurs.join(), liste.tri].join("|");
+    if (signature !== liste.signature) { liste.signature = signature; liste.page = 1; }
+    var parPage = liste.parPage || trouvees.length || 1, pages = Math.max(1, Math.ceil(trouvees.length / parPage));
+    liste.page = Math.min(liste.page, pages);
+    dessinerBarreListe(trouvees.length);
+    var montrees = trouvees.slice((liste.page - 1) * parPage, liste.page * parPage);
     var groupe = null;
-    trouvees.forEach(function (e) {
-      if (e.type !== groupe) { groupe = e.type; boite.appendChild(el("h3", { classe: "groupe-secteur", texte: secteurPluriel(e.type) })); }
+    montrees.forEach(function (e) {
+      if (liste.tri === "secteur" && e.type !== groupe) { groupe = e.type; boite.appendChild(el("h3", { classe: "groupe-secteur", texte: secteurPluriel(e.type) })); }
       var choisie = etat.entites.indexOf(e.code) >= 0;
       var case_ = el("input", { type: "checkbox", id: "e-" + e.code }); case_.checked = choisie;
       case_.addEventListener("change", function () {
@@ -180,13 +195,101 @@
       // a name or a ticker may be missing (registry: name printed only in Arabic): never show « null »
       var nom = e.nom.en || e.nom.fr || e.nom.ar || "", sigle = e.sigle || "";
       var titre = sigle && nom && sigle !== nom ? sigle + " — " + nom : (nom || sigle || e.code);
+      // compact card (§ 66): name, then one short line (sector · country · currency); the Arabic name and the
+      // accounting framework are on the bank page
       boite.appendChild(el("label", { classe: "carte-entite" + (choisie ? " choisie" : ""), "for": "e-" + e.code }, [case_,
-        el("div", {}, [el("div", { classe: "titre", texte: robots(e) + titre }),
-          el("div", { classe: "infos", texte: [secteur(e.type), e.nom.ar, nomPays(e.pays), e.devise, e.referentiel].filter(Boolean).join(" · ") }),
-          el("a", { href: "#bank=" + e.code, classe: "petit-lien", texte: t("pageBanque") })])]));
+        el("div", { classe: "carte-texte" }, [el("div", { classe: "titre", texte: robots(e) + titre }),
+          el("div", { classe: "infos", texte: [secteur(e.type), nomPays(e.pays), e.devise].filter(Boolean).join(" · ") })]),
+        el("a", { href: "#bank=" + e.code, classe: "petit-lien", texte: t("pageBanque") })]));
     });
     $("aucune-entite").hidden = trouvees.length > 0;
+    dessinerPagesListe(pages);
   }
+  var liste = { tri: "secteur", page: 1, signature: "", parPage: 20 };
+  try { var pp = localStorage.getItem("fatma-par-page"); if (pp !== null) liste.parPage = +pp; } catch (e) { /* storage closed: 20 */ }
+  var NOMS_TRIS = { secteur: "Sector", nom: "Name A–Z", pays: "Country", valeurs: "Most verified values" };
+  function choixListe(titre, options, actuel, choisir) {
+    var boite = el("div", { classe: "choix-liste", role: "group", "aria-label": titre }, [el("span", { classe: "choix-titre", texte: titre })]);
+    options.forEach(function (o) {
+      var b = el("button", { type: "button", classe: "puce mini", "aria-pressed": String(o[0] === actuel), texte: o[1] });
+      b.addEventListener("click", function () { choisir(o[0]); dessinerEntites(); });
+      boite.appendChild(b);
+    });
+    return boite;
+  }
+  function dessinerBarreListe(n) {
+    var barre = $("barre-liste"); barre.textContent = "";
+    barre.appendChild(el("span", { classe: "liste-compte", texte: n + (n === 1 ? " company" : " companies") + " · " + etat.entites.length + " selected" }));
+    barre.appendChild(choixListe("Sort", Object.keys(NOMS_TRIS).map(function (k) { return [k, NOMS_TRIS[k]]; }), liste.tri,
+      function (k) { liste.tri = k; }));
+    barre.appendChild(choixListe("Show", [[10, "10"], [20, "20"], [50, "50"], [0, "All"]], liste.parPage, function (k) {
+      liste.parPage = k; liste.page = 1;
+      try { localStorage.setItem("fatma-par-page", String(k)); } catch (e) { /* storage closed: kept for this visit */ }
+    }));
+  }
+  function dessinerPagesListe(pages) {
+    var boite = $("pages-liste"); boite.textContent = "";
+    boite.hidden = pages < 2;
+    for (var p = 1; p <= pages; p++) (function (p) {
+      var b = el("button", { type: "button", classe: "puce mini", "aria-current": p === liste.page ? "page" : "false", texte: String(p) });
+      b.addEventListener("click", function () { liste.page = p; dessinerEntites(); var haut = $("barre-liste"); if (haut.scrollIntoView) haut.scrollIntoView({ block: "start" }); });
+      boite.appendChild(b);
+    })(p);
+  }
+
+  // ----- parts folded at the start (common rule § 66): each step = one line « ▸ title (pill with its number) »;
+  // touch to open / close; what is open stays open during the visit; a menu link or « Open the database » opens its
+  // part; printing opens everything
+  var ouvertes = {};
+  try { ouvertes = JSON.parse(sessionStorage.getItem("fatma-parties") || "{}"); } catch (e) { ouvertes = {}; }
+  function regler(section, ouvert) {
+    var b = section.querySelector(".pli"); if (!b) return;
+    b.setAttribute("aria-expanded", String(ouvert));
+    section.querySelector(".etape-corps").hidden = !ouvert;
+    section.classList.toggle("ouverte", ouvert);
+  }
+  function compacter() {
+    document.querySelectorAll("main > section.etape").forEach(function (s, k) {
+      if (s.querySelector(".pli")) return;
+      var h2 = s.querySelector("h2"), corps = el("div", { classe: "etape-corps" });
+      var cle = s.id || h2.id || String(k);
+      while (h2.nextSibling) corps.appendChild(h2.nextSibling);
+      s.appendChild(corps);
+      var b = el("button", { type: "button", classe: "pli", "aria-expanded": "false" });
+      while (h2.firstChild) b.appendChild(h2.firstChild);
+      b.appendChild(el("span", { classe: "pastille", hidden: "" }));
+      h2.appendChild(b);
+      b.addEventListener("click", function () {
+        var o = b.getAttribute("aria-expanded") !== "true";
+        regler(s, o); ouvertes[cle] = o;
+        try { sessionStorage.setItem("fatma-parties", JSON.stringify(ouvertes)); } catch (e) { /* kept for this page only */ }
+      });
+      regler(s, !!ouvertes[cle]);
+    });
+  }
+  // opens the part that holds this element (menu links, « Open the database », a bank page link back)
+  window.FATMA_OUVRIR = function (id) {
+    var n = document.getElementById(id), s = n && (n.closest ? n.closest("section.etape") : null);
+    if (s) regler(s, true);
+  };
+  function pastille(idTitre, texte) {
+    var h = $(idTitre), p = h && h.querySelector(".pastille");
+    if (!p) return;
+    p.textContent = texte; p.hidden = !texte;
+  }
+  function majPastilles() {
+    pastille("t-entites", etat.entites.length + " / " + D.entites.length);
+    pastille("t-perimetre", t(etat.perimetre));
+    pastille("t-annees", String(etat.annees.length));
+    pastille("t-variables", String(etat.variables.length));
+    pastille("t-couverture", D.entites.length + " companies");
+  }
+  window.addEventListener("beforeprint", function () {
+    document.querySelectorAll("main > section.etape").forEach(function (s) { s.dataset.avantImpression = s.classList.contains("ouverte") ? "1" : ""; regler(s, true); });
+  });
+  window.addEventListener("afterprint", function () {
+    document.querySelectorAll("main > section.etape").forEach(function (s) { regler(s, s.dataset.avantImpression === "1"); });
+  });
 
   // country filter (chips): only the countries that have companies with figures
   var NOMS_PAYS = { AE: "United Arab Emirates", BH: "Bahrain", BD: "Bangladesh", BN: "Brunei", DZ: "Algeria", EG: "Egypt", GB: "United Kingdom",
@@ -218,8 +321,32 @@
       societe: "non_financial_company", takaful: "takaful_operator", financement_islamique: "islamic_finance_company",
       fonds_islamique: "islamic_fund" }[type] || (type || "");
   }
+  // Sector / Country: one compact bar of two drop-down buttons (as on the other Clicvia sites, Ahmed 19/12/2026);
+  // each opens a panel of chips (several countries can still be chosen), closed by Escape or a click elsewhere
+  function resumeFiltre(id, choix, tous, nom) {
+    $(id).textContent = !choix.length ? tous : choix.length === 1 ? nom(choix[0]) : nom(choix[0]) + " +" + (choix.length - 1);
+  }
+  function fermerFiltres(sauf) {
+    document.querySelectorAll(".filtre-bouton").forEach(function (b) {
+      if (b === sauf) return;
+      b.setAttribute("aria-expanded", "false");
+      $(b.getAttribute("aria-controls")).hidden = true;
+    });
+  }
+  document.querySelectorAll(".filtre-bouton").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var ouvert = b.getAttribute("aria-expanded") === "true";
+      fermerFiltres(b);
+      b.setAttribute("aria-expanded", String(!ouvert));
+      $(b.getAttribute("aria-controls")).hidden = ouvert;
+    });
+  });
+  // a chip redrawn on click is no longer in the page: that click stays inside its panel
+  document.addEventListener("click", function (ev) { var c = ev.target; if (c.closest && document.contains(c) && !c.closest(".filtre")) fermerFiltres(); });
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") fermerFiltres(); });
   function dessinerSecteurs() {
     var boite = $("secteurs"); boite.textContent = "";
+    resumeFiltre("v-secteurs", etat.secteurs, "All sectors", secteurPluriel);
     var tous = el("button", { type: "button", classe: "puce", "aria-pressed": String(!etat.secteurs.length), texte: "All sectors" });
     tous.addEventListener("click", function () { etat.secteurs = []; dessinerSecteurs(); dessinerEntites(); });
     boite.appendChild(tous);
@@ -239,7 +366,8 @@
   function dessinerPays() {
     var boite = $("pays"); boite.textContent = "";
     var liste = Array.from(new Set(D.entites.map(function (e) { return e.pays; }))).sort(function (a, b) { return nomPays(a) < nomPays(b) ? -1 : 1; });
-    if (liste.length < 2) { boite.hidden = true; return; }
+    if (liste.length < 2) { $("f-pays").hidden = true; return; }
+    resumeFiltre("v-pays", etat.pays, t("tousPays"), nomPays);
     var tous = el("button", { type: "button", classe: "puce", "aria-pressed": String(!etat.pays.length), texte: t("tousPays") });
     tous.addEventListener("click", function () { etat.pays = []; dessinerPays(); dessinerEntites(); });
     boite.appendChild(tous);
@@ -401,6 +529,7 @@
   }
   function variablesChoisies() { return D.variables.map(function (v) { return v.code; }).filter(function (c) { return etat.variables.indexOf(c) >= 0; }); }
   function dessinerApercu() {
+    majPastilles();
     var lignes = lignesSelection(), cols = variablesChoisies();
     var n = 0, ok = 0, manque = 0, relire = 0, retraite = 0;
     lignes.forEach(function (l) { cols.forEach(function (c) {
@@ -722,7 +851,7 @@
   $("recherche").addEventListener("input", dessinerEntites);
   $("annees-toutes").addEventListener("click", function () { etat.annees = toutesAnnees.slice(); dessinerAnnees(); dessinerApercu(); });
   $("annees-5").addEventListener("click", function () { etat.annees = toutesAnnees.slice(-5); dessinerAnnees(); dessinerApercu(); });
-  function tout() { traduire(); dessinerConstructeur(); dessinerSecteurs(); dessinerPays(); dessinerEntites(); dessinerPerimetres(); dessinerAnnees(); dessinerModes(); dessinerVariables(); dessinerApercu(); dessinerJeux(); dessinerSelections(); }
+  function tout() { traduire(); dessinerConstructeur(); dessinerSecteurs(); dessinerPays(); dessinerEntites(); dessinerPerimetres(); dessinerAnnees(); dessinerModes(); dessinerVariables(); dessinerApercu(); dessinerJeux(); dessinerSelections(); majPastilles(); }
   // ----- 7. world register of Islamic banks (coverage of the collection)
   function dessinerRegistre() {
     var R = D.registre || [];
@@ -842,7 +971,7 @@
     ok = ok || ref;
     document.querySelectorAll("main > section.etape, main > .intro").forEach(function (n) { n.hidden = !!ok; });
     if (ok) { try { window.scrollTo(0, 0); } catch (e) { /* no scrolling available: nothing to do */ } }
-    else if (location.hash.length > 1 && !m) { var cible = document.getElementById(location.hash.slice(1)); if (cible) cible.scrollIntoView(); }
+    else if (location.hash.length > 1 && !m) { var cible = document.getElementById(location.hash.slice(1)); if (cible) { window.FATMA_OUVRIR(cible.id); cible.scrollIntoView(); } }
   }
   window.addEventListener("hashchange", route);
 
@@ -1134,6 +1263,7 @@
     tab.appendChild(corps);
   }
 
+  compacter();
   tout();
   dessinerRegistre();
   dessinerCouverture();
