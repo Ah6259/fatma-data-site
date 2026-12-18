@@ -177,9 +177,11 @@
         etat.entites = case_.checked ? etat.entites.concat([e.code]) : etat.entites.filter(function (x) { return x !== e.code; });
         dessinerEntites(); dessinerApercu();
       });
-      var nom = e.nom.en || e.nom.fr;
+      // a name or a ticker may be missing (registry: name printed only in Arabic): never show « null »
+      var nom = e.nom.en || e.nom.fr || e.nom.ar || "", sigle = e.sigle || "";
+      var titre = sigle && nom && sigle !== nom ? sigle + " — " + nom : (nom || sigle || e.code);
       boite.appendChild(el("label", { classe: "carte-entite" + (choisie ? " choisie" : ""), "for": "e-" + e.code }, [case_,
-        el("div", {}, [el("div", { classe: "titre", texte: robots(e) + e.sigle + " — " + nom }),
+        el("div", {}, [el("div", { classe: "titre", texte: robots(e) + titre }),
           el("div", { classe: "infos", texte: [secteur(e.type), e.nom.ar, nomPays(e.pays), e.devise, e.referentiel].filter(Boolean).join(" · ") }),
           el("a", { href: "#bank=" + e.code, classe: "petit-lien", texte: t("pageBanque") })])]));
     });
