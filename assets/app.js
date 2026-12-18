@@ -322,7 +322,7 @@
       societe: "non_financial_company", takaful: "takaful_operator", financement_islamique: "islamic_finance_company",
       fonds_islamique: "islamic_fund" }[type] || (type || "");
   }
-  // Sector / Country: one compact bar of two drop-down buttons (as on the other Clicvia sites, Ahmed 19/12/2026);
+  // Sector / Country: one compact bar of two drop-down buttons (as on the other Clicvia sites, Ahmed 18/12/2026);
   // each opens a panel of chips (several countries can still be chosen), closed by Escape or a click elsewhere
   function resumeFiltre(id, choix, tous, nom) {
     $(id).textContent = !choix.length ? tous : choix.length === 1 ? nom(choix[0]) : nom(choix[0]) + " +" + (choix.length - 1);
