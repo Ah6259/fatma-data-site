@@ -34,6 +34,8 @@
         etat = "pret";
         document.body.classList.remove("attente");
         message("");
+        // a Sector / Country button touched while the data were loading: its click is done now
+        if (enAttente) { var b = enAttente; enAttente = null; b.click(); }
         if (xlsx && !window.XLSX) ajouter(xlsx, function () {}, function () {});
         return;
       }
@@ -53,6 +55,14 @@
       window.goatcounter.count({ path: "/fatma-data-site/bouton/partage", title: "Share", event: true });
     if (navigator.share) { navigator.share({ title: titre, url: url }).catch(function () {}); return; }
     window.open("https://wa.me/?text=" + encodeURIComponent(titre + " " + url), "_blank", "noopener");
+  });
+
+  // the filter buttons are shown before the data load (Ahmed, 18/12/2026): a touch made too early is kept, never lost
+  // (telephone check: the first touch on « Sector » did nothing while the database was loading)
+  var enAttente = null;
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest && e.target.closest(".filtre-bouton");
+    if (b && etat !== "pret") { enAttente = b; message("Loading the database…"); }
   });
 
   function montrer(id) {
