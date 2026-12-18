@@ -3,14 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow, noarchive">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formspree.io; object-src 'none'; base-uri 'self'; form-action https://formspree.io">
+<meta name="robots" content="index, follow, noai, noimageai">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self'; img-src 'self' data: https://prix-eaux-tunisie.goatcounter.com; font-src 'self'; connect-src 'self' https://formspree.io https://prix-eaux-tunisie.goatcounter.com; object-src 'none'; base-uri 'self'; form-action https://formspree.io">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>FATMA Research Data</title>
+<title>Islamic banks data: financial statements, audit, Sharia governance | FATMA Research Data</title>
+<meta name="description" content="Free database of Islamic banks and Islamic financial institutions: financial statements, audit, Sharia governance, ESG, with the source page of every value.">
+<link rel="canonical" href="https://data.clicvia.com/">
+<meta property="og:title" content="FATMA Research Data: Islamic banks database for researchers">
+<meta property="og:description" content="Financial statements, audit, Sharia governance and ESG variables of Islamic banks worldwide, each value linked to its official report. Free downloads in Excel and Stata.">
+<meta property="og:url" content="https://data.clicvia.com/">
+<meta property="og:image" content="https://data.clicvia.com/assets/og-image-v1.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Dataset",
+ "name": "FATMA Research Data: Islamic banks and Islamic financial institutions",
+ "description": "Research database of Islamic banks, Islamic windows, takaful operators and Islamic finance companies: every line of the published financial statements, standardised variables, audit, Sharia governance, governance and ESG variables. Each value carries its official source document, page, label as printed and verification status. Downloads in Excel and Stata.",
+ "url": "https://data.clicvia.com/",
+ "keywords": ["Islamic banking", "Islamic finance", "financial statements", "AAOIFI", "Sharia governance", "audit", "ESG", "takaful", "accounting research"],
+ "isAccessibleForFree": true,
+ "creator": {"@type": "Organization", "name": "FATMA Research Data", "url": "https://data.clicvia.com/"},
+ "measurementTechnique": "Extraction from official published reports, accounting identity checks, provenance per value"}
+</script>
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css?v=6">
+<link rel="stylesheet" href="assets/style.css?v=8">
 </head>
-<body data-empreinte="558d9fda8677">
+<body class="attente" data-empreinte="558d9fda8677">
 <header class="entete">
   <div class="marque">
     <img src="assets/logo.svg" alt="" width="36" height="36">
@@ -22,10 +43,24 @@
 </header>
 
 <main>
-  <p class="intro" data-t="intro"></p>
+  <!-- light first screen (common rule « accueil léger », § 58.12 / § 60 / § 89): written in the page, no data loaded;
+       the database (donnees.js) and the application are loaded at the visitor's first gesture by assets/demarrer.js -->
+  <section class="hero" id="hero" aria-labelledby="titre-principal">
+    <h1 id="titre-principal">Islamic banks data<br>for researchers</h1>
+    <p class="hero-phrase">Financial statements, audit and Sharia governance, each value with its source page.</p>
+    <div class="tuiles hero-chiffres">
+      <div class="tuile"><div class="chiffre" data-resume="institutions">177</div><div class="quoi">institutions with verified figures</div></div>
+      <div class="tuile"><div class="chiffre" data-resume="pays">29</div><div class="quoi">countries</div></div>
+      <div class="tuile"><div class="chiffre" data-resume="valeurs">14 017</div><div class="quoi">automatically verified values</div></div>
+      <div class="tuile"><div class="chiffre">Excel · Stata</div><div class="quoi">free downloads</div></div>
+    </div>
+    <p class="boutons"><button type="button" class="bouton principal" id="ouvrir-base">Open the database</button></p>
+    <p class="aide" id="chargement" role="status" hidden>Loading the database…</p>
+  </section>
+  <p class="intro" data-t="intro">Choose companies, years and variables, check the preview, then download your dataset. Every figure comes from an official company document and shows its page.</p>
   <nav class="menu" aria-label="Pages">
-    <a href="#" data-t="mDonnees"></a> · <a href="#coverage" data-t="mCouverture"></a> · <a href="#guide" data-t="mGuide"></a> · <a href="#quality" data-t="mQualite"></a> · <a href="#reference" data-t="mReference"></a> ·
-    <a href="#contact" data-t="mContact"></a>
+    <a href="#" data-t="mDonnees">Data</a> · <a href="#coverage" data-t="mCouverture">Coverage</a> · <a href="#guide" data-t="mGuide">Guide</a> · <a href="#quality" data-t="mQualite">Data quality</a> · <a href="#reference" data-t="mReference">Reference set</a> ·
+    <a href="#contact" data-t="mContact">Contact / feedback</a>
   </nav>
 
   <section class="fiche" id="fiche" hidden aria-labelledby="fiche-titre">
@@ -169,6 +204,11 @@
       <button type="submit" class="bouton principal" id="f-envoyer" data-t="fEnvoyer"></button>
       <p id="f-retour" class="confirmation" role="status" hidden></p>
     </form>
+    <div id="avis-merci" class="avis-merci" role="status" tabindex="-1" hidden>
+      <p class="avis-merci-titre" data-t="fMerciTitre"></p>
+      <p><span data-t="fMerciAdresse"></span> <strong id="avis-merci-adresse"></strong></p>
+      <button type="button" class="bouton" id="avis-autre" data-t="fAutre"></button>
+    </div>
   </section>
 
   <section class="fiche" id="reference" hidden aria-labelledby="t-reference">
@@ -207,12 +247,12 @@
   <p data-t="piedSources"></p>
   <p data-t="piedQualite"></p>
   <p><span data-t="version"></span> <span id="version" translate="no"></span></p>
+  <p><a href="#contact" data-t="piedAvis">Your feedback</a> · <a href="https://clicvia.com/en/confidentialite/">Privacy</a> · <a href="https://clicvia.com/en/conditions/">Terms of use</a></p>
   <p>© 2026 FATMA Research Data — <span data-t="droits"></span></p>
 </footer>
 
-<script src="assets/son.js?v=1"></script>
-<script src="assets/lib/xlsx.full.min.js?v=0.20.3"></script>
-<script src="donnees/donnees.js?v=558d9fda8677"></script>
-<script src="assets/app.js?v=15"></script>
+<script src="assets/demarrer.js?v=1" data-scripts="assets/son.js?v=1 donnees/donnees.js?v=558d9fda8677 assets/app.js?v=17" data-xlsx="assets/lib/xlsx.full.min.js?v=0.20.3"></script>
+<script src="assets/stats.js?v=1"></script>
+<script data-goatcounter="https://prix-eaux-tunisie.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

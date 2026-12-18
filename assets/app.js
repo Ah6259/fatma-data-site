@@ -54,7 +54,7 @@
       avRetraite: "Some values were restated by the company the following year: the original value is kept, the restated value is shown next to it.",
       avRelire: "Some values are “to review”: they did not pass all automatic checks.",
       ouvrirDocument: "open the official page",
-      mDonnees: "Data", mCouverture: "Coverage", mGuide: "Guide", mContact: "Report an error / request a variable",
+      mDonnees: "Data", mCouverture: "Coverage", mGuide: "Guide", mContact: "Contact / feedback",
       retour: "← back to the data", pageBanque: "bank page",
       fChiffres: "Key figures by year", fTexte: "Audit, Sharia, governance and ESG (read in the text)", fCouverture: "Coverage",
       fDocuments: "Official documents used", signalerBanque: "Report an error on this bank",
@@ -64,9 +64,11 @@
       etapeCouverture: "Coverage report", aideCouverture: "For every company with collected documents (banks, takaful operators, finance companies, funds…): years collected, years with figures, values read, automatically verified, to review, and the main reasons of missing values.",
       cBanque: "Company", cSecteur: "Sector", cPays: "Country", cDocs: "Years collected", cAnnees: "Years with figures", cValeurs: "Values", cVerifiees: "Verified", cRelire: "To review", cRaisons: "Main reasons of missing values",
       cBanques: "companies with documents", cAvecDonnees: "with figures", cTotalValeurs: "values read", cTotalVerifiees: "automatically verified",
-      etapeContact: "Report an error or request a variable",
-      aideContact: "Seen a wrong value, or need a variable that is not in the database? Tell us: every message is read and answered by e-mail.",
-      tErreur: "Report an error", tVariable: "Request a variable",
+      etapeContact: "Contact us: questions, feedback, errors, variables",
+      aideContact: "A question about the data, an idea, a wrong value, or a variable that is not in the database? Tell us: every message is read and answered by e-mail.",
+      tAvis: "Question or feedback", tErreur: "Report an error", tVariable: "Request a variable",
+      fMerciTitre: "✅ Thank you! Your message has been sent.", fMerciAdresse: "We will answer you at:", fAutre: "Send another message",
+      piedAvis: "Your feedback",
       fEntite: "Bank (optional)", fVariable: "Variable and year (optional)", fMessage: "Your message (required)", fEmail: "Your e-mail (required, to answer you)",
       fMention: "Your message is sent to the creator of the site (Formspree service).", fEnvoyer: "Send",
       fMerci: "Thank you, your message has been sent. You will get an answer by e-mail.", fEchec: "The message could not be sent. Please try again later.",
@@ -556,6 +558,8 @@
   }
   function nomFichier(ext) { return "fatma_selection_" + etat.perimetre + "_" + D.version + "." + ext; }
   $("dl-excel").addEventListener("click", function () {
+    // the Excel tool is loaded after the database (assets/demarrer.js): a few seconds on a slow connection
+    if (!window.XLSX) { window.alert("The Excel tool is still loading: please try again in a few seconds."); return; }
     var cols = variablesChoisies(), wb = XLSX.utils.book_new();
     var large = [["entity", "institution_type", "year", "currency"].concat(cols)];
     lignesSelection().forEach(function (l) { large.push([l[0], typeInstitution((entitesParCode[l[0]] || {}).type), l[1], (entitesParCode[l[0]] || {}).devise].concat(cols.map(function (c) { var o = obs[l[0] + "|" + etat.perimetre + "|" + l[1] + "|" + c]; return o ? o[C.valeur] : null; }))); });
@@ -880,12 +884,14 @@
     });
   }
 
-  // ----- 9. report an error / request a variable (common form of Ahmed's sites, Formspree; e-mail required)
-  var typeMessage = "erreur";
+  // ----- 9. contact: question or feedback, report an error, request a variable (common « Your feedback » form of
+  // Ahmed's sites, Formspree mwlpakqj; e-mail required; after sending, a visible confirmation REPLACES the form)
+  var typeMessage = "avis";
+  var TYPES_MESSAGE = { avis: "question or feedback", erreur: "report an error", variable: "request a variable" };
   function choisirType(x) { typeMessage = x; dessinerTypes(); }
   function dessinerTypes() {
     var boite = $("type-message"); boite.textContent = "";
-    [["erreur", t("tErreur")], ["variable", t("tVariable")]].forEach(function (x) {
+    [["avis", t("tAvis")], ["erreur", t("tErreur")], ["variable", t("tVariable")]].forEach(function (x) {
       var b = el("button", { type: "button", classe: "puce", role: "radio", "aria-checked": String(typeMessage === x[0]), texte: x[1] });
       b.addEventListener("click", function () { choisirType(x[0]); });
       boite.appendChild(b);
@@ -900,11 +906,21 @@
     if ($("f-gotcha").value) return;            // robot
     var bout = $("f-envoyer"); bout.disabled = true;
     fetch("https://formspree.io/f/mwlpakqj", { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify({ site: "FATMA Research Data (data.clicvia.com)", page: location.href, type: typeMessage === "erreur" ? "report an error" : "request a variable",
+      body: JSON.stringify({ site: "FATMA Research Data (data.clicvia.com)", page: location.href, type: TYPES_MESSAGE[typeMessage],
         entite: $("f-entite").value.trim(), variable: $("f-variable").value.trim(), message: message, email: email, version: D.version }) })
-      .then(function (r) { retour.textContent = r.ok ? t("fMerci") : t("fEchec"); if (r.ok) { $("f-message").value = ""; } })
+      .then(function (r) {
+        if (!r.ok) { retour.textContent = t("fEchec"); return; }
+        $("f-message").value = ""; retour.hidden = true;
+        $("formulaire").hidden = true;
+        $("avis-merci-adresse").textContent = email;
+        $("avis-merci").hidden = false;
+        $("avis-merci").focus();
+      })
       .catch(function () { retour.textContent = t("fEchec"); })
       .then(function () { bout.disabled = false; });
+  });
+  $("avis-autre").addEventListener("click", function () {
+    $("avis-merci").hidden = true; $("formulaire").hidden = false; $("f-message").focus();
   });
 
   // ----- reference set entered by hand (#reference): blind entry, kept on this device, exported as CSV

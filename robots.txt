@@ -1,5 +1,94 @@
-# FATMA Research Data — public site, still under development (Ahmed's decision, 20/10/2026).
-# Not announced to search engines yet: every robot is asked not to crawl (pages also carry "noindex").
-# AI training robots and site scrapers are refused in any case (© all rights reserved).
-User-agent: *
+# FATMA Research Data — open to search engines since 18/12/2026 (Ahmed's decision D-021).
+# AI assistants that answer a question and cite their source: welcome
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: MistralAI-User
+User-agent: DuckAssistBot
+Allow: /
+
+# Search engines: welcome (the database must be found by researchers)
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
+
+User-agent: Yandex
+Allow: /
+
+# AI training robots and site scrapers: refused (© all rights reserved)
+User-agent: GPTBot
 Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Claude-Web
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: Applebot-Extended
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: Amazonbot
+Disallow: /
+
+User-agent: Meta-ExternalAgent
+Disallow: /
+
+User-agent: FacebookBot
+Disallow: /
+
+User-agent: Diffbot
+Disallow: /
+
+User-agent: Omgilibot
+Disallow: /
+
+User-agent: cohere-ai
+Disallow: /
+
+User-agent: ImagesiftBot
+Disallow: /
+
+User-agent: HTTrack
+Disallow: /
+
+User-agent: WebCopier
+Disallow: /
+
+User-agent: WebZIP
+Disallow: /
+
+User-agent: Offline Explorer
+Disallow: /
+
+User-agent: wget
+Disallow: /
+
+User-agent: SiteSnagger
+Disallow: /
+
+# All other robots
+User-agent: *
+Allow: /
+
+Sitemap: https://data.clicvia.com/sitemap.xml
