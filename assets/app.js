@@ -4,7 +4,7 @@
    comme « vérifié par un humain » ; un retraitement est montré À CÔTÉ de la valeur d'origine. */
 (function () {
   "use strict";
-  var D = window.IFRD_DONNEES;
+  var D = window.IFRD_DONNEES || window.FATMA_DONNEES;   // old name: a data file cached before the renaming (18/12/2026)
   var T = {
     en: {
       sousTitre: "Research database — pilot version",
