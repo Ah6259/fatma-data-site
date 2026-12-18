@@ -209,7 +209,11 @@ body:not(.attente) #ouvrir-base { display: none; }
 .etape h2 { margin: 0; }
 .pli { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; white-space: normal; overflow-wrap: anywhere; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-align: start; cursor: pointer; }
 .pli::before { content: ""; width: 7px; height: 7px; border-right: 2px solid var(--doux); border-bottom: 2px solid var(--doux); transform: rotate(-45deg); flex: none; transition: transform .15s; }
-.pli[aria-expanded="true"]::before { transform: rotate(45deg); }
+details.section[open] > .pli::before { transform: rotate(45deg); }
+.pli { list-style: none; }
+.pli::-webkit-details-marker { display: none; }
+.pli h2 { flex: 1 1 auto; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.pli h2 > span:not(.num):not(.pastille) { min-width: 0; flex: 1 1 auto; }
 .pli:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 .pastille { margin-inline-start: auto; font-size: 13px; font-weight: 600; color: var(--bleu); background: var(--bleu-clair); border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
 .pastille[hidden] { display: none; }
@@ -233,5 +237,5 @@ body:not(.attente) #ouvrir-base { display: none; }
 .carte-entite .petit-lien { flex: none; font-size: 13px; }
 /* phone: a part's title never wider than the screen (telephone.mjs 18/12/2026: 473 px for 390) */
 .etape h2 { min-width: 0; }
-.pli > span:not(.num):not(.pastille) { min-width: 0; flex: 1 1 auto; }
-.pastille { flex: none; }
+
+.pastille { flex: 0 1 auto; min-width: 0; max-width: 48%; overflow: hidden; text-overflow: ellipsis; }

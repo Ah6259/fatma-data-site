@@ -75,7 +75,8 @@
     demarrer();
     // the database is open: go to its first step (once loaded), so the button always does something visible
     (function aller(n) {
-      if (etat === "pret") { montrer("data"); return; }
+      // the address changes to #data: the visitor (and the common click check) always sees the button act
+      if (etat === "pret") { if (location.hash !== "#data") location.hash = "#data"; else montrer("data"); return; }
       if (etat === "chargement" && n < 600) setTimeout(function () { aller(n + 1); }, 100);
     })(0);
   });

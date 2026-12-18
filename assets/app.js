@@ -243,26 +243,26 @@
   var ouvertes = {};
   // the Companies part (search + filters) is open at the start: it is what the visitor came for
   try { ouvertes = JSON.parse(sessionStorage.getItem("fatma-parties") || "{\"data\":true}"); } catch (e) { ouvertes = { data: true }; }
+  // same model as the other Clicvia sites: a native <details class="section"> per part, its <summary> holds the h2
+  // (the common click check knows these parts and opens / closes them like a person)
   function regler(section, ouvert) {
-    var b = section.querySelector(".pli"); if (!b) return;
-    b.setAttribute("aria-expanded", String(ouvert));
-    section.querySelector(".etape-corps").hidden = !ouvert;
+    var d = section.querySelector("details.section"); if (!d) return;
+    d.open = ouvert;
     section.classList.toggle("ouverte", ouvert);
   }
   function compacter() {
     document.querySelectorAll("main > section.etape").forEach(function (s, k) {
-      if (s.querySelector(".pli")) return;
+      if (s.querySelector("details.section")) return;
       var h2 = s.querySelector("h2"), corps = el("div", { classe: "etape-corps" });
       var cle = s.id || h2.id || String(k);
       while (h2.nextSibling) corps.appendChild(h2.nextSibling);
-      s.appendChild(corps);
-      var b = el("button", { type: "button", classe: "pli", "aria-expanded": "false" });
-      while (h2.firstChild) b.appendChild(h2.firstChild);
-      b.appendChild(el("span", { classe: "pastille", hidden: "" }));
-      h2.appendChild(b);
-      b.addEventListener("click", function () {
-        var o = b.getAttribute("aria-expanded") !== "true";
-        regler(s, o); ouvertes[cle] = o;
+      h2.appendChild(el("span", { classe: "pastille", hidden: "" }));
+      var resume = el("summary", { classe: "pli" }, [h2]);
+      var d = el("details", { classe: "section" }, [resume, corps]);
+      s.appendChild(d);
+      d.addEventListener("toggle", function () {
+        s.classList.toggle("ouverte", d.open);
+        ouvertes[cle] = d.open;
         try { sessionStorage.setItem("fatma-parties", JSON.stringify(ouvertes)); } catch (e) { /* kept for this page only */ }
       });
       regler(s, !!ouvertes[cle]);
