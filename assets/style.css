@@ -177,3 +177,8 @@ td.nombre { text-align: end; font-variant-numeric: tabular-nums; }
 .hero-chiffres .chiffre { font-size: 1.25rem; }
 body.attente main > section:not(.hero) { display: none; }
 body:not(.attente) #ouvrir-base { display: none; }
+
+/* round « Share » button of the header (same as the other Clicvia sites, § 8) */
+.partager { border: 1px solid rgba(255,255,255,.45); background: transparent; border-radius: 999px; width: 44px; height: 44px; flex: 0 0 44px;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; color: #fff; }
+.partager svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }

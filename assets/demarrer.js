@@ -44,6 +44,17 @@
     })();
   }
 
+  // round « Share » button of the header (same as the other Clicvia sites): phone share sheet, else WhatsApp
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest && e.target.closest(".partager");
+    if (!b) return;
+    var url = location.href.split("#")[0], titre = document.title;
+    if (window.goatcounter && window.goatcounter.count)
+      window.goatcounter.count({ path: "/fatma-data-site/bouton/partage", title: "Share", event: true });
+    if (navigator.share) { navigator.share({ title: titre, url: url }).catch(function () {}); return; }
+    window.open("https://wa.me/?text=" + encodeURIComponent(titre + " " + url), "_blank", "noopener");
+  });
+
   window.FATMA_DEMARRER = demarrer;
   var bouton = document.getElementById("ouvrir-base");
   if (bouton) bouton.addEventListener("click", function () {
