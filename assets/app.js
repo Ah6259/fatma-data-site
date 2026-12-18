@@ -1,10 +1,10 @@
-/* FATMA Research Data — première version privée.
+/* Islamic Finance Research Data — première version privée.
    Les données viennent de donnees/donnees.js (observations VÉRIFIÉES ou marquées, jamais inventées).
    Règles : une valeur absente reste vide avec sa raison (jamais 0) ; « vérifié automatiquement » n'est jamais présenté
    comme « vérifié par un humain » ; un retraitement est montré À CÔTÉ de la valeur d'origine. */
 (function () {
   "use strict";
-  var D = window.FATMA_DONNEES;
+  var D = window.IFRD_DONNEES;
   var T = {
     en: {
       sousTitre: "Research database — pilot version",
@@ -87,10 +87,10 @@
       uUnites: "units", uMilliers: "thousands", uMillions: "millions", mReference: "Reference set",
       // coverage by category (page « Coverage »)
       catTitre: "By category of institution",
-      catAide: "Registered: companies in our registry (from official regulator lists; excluded countries not counted). With documents: at least one official document collected. With verified figures: at least one value that passed the automatic accounting checks. Robots refused: the company's site refuses our robot; its official links are listed and the documents are downloaded by hand, never by bypassing the refusal.",
+      catAide: "Registered: companies in our registry (from official regulator lists; excluded countries not counted). With documents: at least one official document collected. With verified figures: at least one value that passed the automatic accounting checks. Collected manually: the company's website refuses automated access; its official documents are downloaded by hand, the refusal is never bypassed.",
       catAnneesTitre: "By year (2021-2025)",
       catAnneesAide: "For each category and year: companies with automatically verified figures for that year / companies with a document dated that year. A year can have verified figures without its own report: they come from the comparative column of the following year's report.",
-      catCategorie: "Category", catInscrites: "Registered", catDocuments: "With documents", catValeurs: "With figures", catVerifiees: "With verified figures", catRobots: "Robots refused",
+      catCategorie: "Category", catInscrites: "Registered", catDocuments: "With documents", catValeurs: "With figures", catVerifiees: "With verified figures", catRobots: "Collected manually",
       cParEntreprise: "By company",
       // data quality (page « Data quality »)
       mQualite: "Data quality", etapeQualite: "Data quality",
@@ -108,7 +108,7 @@
       refVoirQualite: "Results of the measure: page « Data quality »."
     }
   };
-  var CLE_SEL = "fatma-research-selections";
+  var CLE_SEL = "ifrd-research-selections";
   var langue = "en";      // site in English only (decision of Ahmed, 20/10/2026)
   function t(k) { return T.en[k] || k; }
   function lire(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -206,7 +206,7 @@
     dessinerPagesListe(pages);
   }
   var liste = { tri: "secteur", page: 1, signature: "", parPage: 20 };
-  try { var pp = localStorage.getItem("fatma-par-page"); if (pp !== null) liste.parPage = +pp; } catch (e) { /* storage closed: 20 */ }
+  try { var pp = localStorage.getItem("ifrd-par-page"); if (pp !== null) liste.parPage = +pp; } catch (e) { /* storage closed: 20 */ }
   var NOMS_TRIS = { secteur: "Sector", nom: "Name A–Z", pays: "Country", valeurs: "Most verified values" };
   function choixListe(titre, options, actuel, choisir) {
     var boite = el("div", { classe: "choix-liste", role: "group", "aria-label": titre }, [el("span", { classe: "choix-titre", texte: titre })]);
@@ -224,7 +224,7 @@
       function (k) { liste.tri = k; }));
     barre.appendChild(choixListe("Show", [[10, "10"], [20, "20"], [50, "50"], [0, "All"]], liste.parPage, function (k) {
       liste.parPage = k; liste.page = 1;
-      try { localStorage.setItem("fatma-par-page", String(k)); } catch (e) { /* storage closed: kept for this visit */ }
+      try { localStorage.setItem("ifrd-par-page", String(k)); } catch (e) { /* storage closed: kept for this visit */ }
     }));
   }
   function dessinerPagesListe(pages) {
@@ -242,7 +242,7 @@
   // part; printing opens everything
   var ouvertes = {};
   // the Companies part (search + filters) is open at the start: it is what the visitor came for
-  try { ouvertes = JSON.parse(sessionStorage.getItem("fatma-parties") || "{\"data\":true}"); } catch (e) { ouvertes = { data: true }; }
+  try { ouvertes = JSON.parse(sessionStorage.getItem("ifrd-parties") || "{\"data\":true}"); } catch (e) { ouvertes = { data: true }; }
   // same model as the other Clicvia sites: a native <details class="section"> per part, its <summary> holds the h2
   // (the common click check knows these parts and opens / closes them like a person)
   function regler(section, ouvert) {
@@ -263,13 +263,13 @@
       d.addEventListener("toggle", function () {
         s.classList.toggle("ouverte", d.open);
         ouvertes[cle] = d.open;
-        try { sessionStorage.setItem("fatma-parties", JSON.stringify(ouvertes)); } catch (e) { /* kept for this page only */ }
+        try { sessionStorage.setItem("ifrd-parties", JSON.stringify(ouvertes)); } catch (e) { /* kept for this page only */ }
       });
       regler(s, !!ouvertes[cle]);
     });
   }
   // opens the part that holds this element (menu links, « Open the database », a bank page link back)
-  window.FATMA_OUVRIR = function (id) {
+  window.IFRD_OUVRIR = function (id) {
     var n = document.getElementById(id), s = n && (n.closest ? n.closest("section.etape") : null);
     if (s) regler(s, true);
   };
@@ -363,7 +363,9 @@
     });
   }
   // banks whose sites refuse robots: said in front of their name (Ahmed, 23/10/2026)
-  function robots(e) { return e && e.robots_refuses ? "⛔ Robots refused — " : ""; }
+  // companies whose site refuses automated access: no mark in front of their name (Ahmed, 18/12/2026: not useful to a
+  // researcher, looked unprofessional); counted in the coverage table, column « Collected manually »
+  function robots() { return ""; }
   function dessinerPays() {
     var boite = $("pays"); boite.textContent = "";
     var liste = Array.from(new Set(D.entites.map(function (e) { return e.pays; }))).sort(function (a, b) { return nomPays(a) < nomPays(b) ? -1 : 1; });
@@ -413,12 +415,12 @@
   var CLES_GUIDE = ["BS.TOTAL_ASSETS", "BS.FINANCING_CUSTOMERS", "BS.LOANS_CUSTOMERS", "BS.DEPOSITS_CUSTOMERS", "BS.EQUITY_IAH",
     "BS.TOTAL_EQUITY", "IS.FINANCING_INCOME", "IS.NET_INCOME", "CF.OPERATING", "RATIO.ROA", "RATIO.ROE", "RATIO.EQUITY_TO_ASSETS",
     "RATIO.FINANCING_TO_FUNDING", "RISK.CAR", "AUD.FIRM", "AUD.BIG4", "AUD.OPINION", "SHR.SSB_CONCLUSION", "SHR.FRAMEWORK"];
-  var mode = lire("fatma-mode") === "avance" ? "avance" : "guide";
+  var mode = lire("ifrd-mode") === "avance" ? "avance" : "guide";
   function dessinerModes() {
     var boite = $("modes"); boite.textContent = "";
     [["guide", t("modeGuide")], ["avance", t("modeAvance")]].forEach(function (x) {
       var b = el("button", { type: "button", classe: "puce", role: "radio", "aria-checked": String(mode === x[0]), texte: x[1] });
-      b.addEventListener("click", function () { mode = x[0]; ecrire("fatma-mode", mode); dessinerModes(); dessinerVariables(); });
+      b.addEventListener("click", function () { mode = x[0]; ecrire("ifrd-mode", mode); dessinerModes(); dessinerVariables(); });
       boite.appendChild(b);
     });
     $("aide-mode").textContent = mode === "guide" ? t("aideGuide") : t("aideAvance");
@@ -457,7 +459,7 @@
 
   // ----- variable builder: a ratio A / B of two published amounts, computed in the browser for every company-year.
   // Its status is « verified » only when both parts are; a missing part gives a missing value with its reason.
-  var CLE_RATIOS = "fatma-ratios", FAMILLE_UTIL = "My variables";
+  var CLE_RATIOS = "ifrd-ratios", FAMILLE_UTIL = "My variables";
   function creerRatio(a, b) {
     var code = "USER." + a.split(".").slice(1).join("_") + "_OVER_" + b.split(".").slice(1).join("_");
     if (vars[code] || !vars[a] || !vars[b] || a === b) return code;
@@ -688,7 +690,7 @@
     }); });
     return lignes;
   }
-  function nomFichier(ext) { return "fatma_selection_" + etat.perimetre + "_" + D.version + "." + ext; }
+  function nomFichier(ext) { return "ifrd_selection_" + etat.perimetre + "_" + D.version + "." + ext; }
   $("dl-excel").addEventListener("click", function () {
     // the Excel tool is loaded after the database (assets/demarrer.js): a few seconds on a slow connection
     if (!window.XLSX) { window.alert("The Excel tool is still loading: please try again in a few seconds."); return; }
@@ -710,7 +712,7 @@
     var cols = variablesChoisies(), L = [];
     function nomS(c) { return c.toLowerCase().replace(/\./g, "_").slice(0, 32); }
     function texte(x) { return '"' + String(x).replace(/"/g, "'").replace(/[\r\n]+/g, " ").slice(0, 240) + '"'; }
-    L.push("* FATMA Research Data — selection, dataset version " + D.version + ", scope " + etat.perimetre);
+    L.push("* Islamic Finance Research Data — selection, dataset version " + D.version + ", scope " + etat.perimetre);
     L.push("* Amounts in units of each company's reporting currency (variable currency); ratios as decimals; missing = . (never 0).");
     L.push("* Status of each value: see the CSV long format (verifie_auto = passed automatic checks, not human-verified).");
     L.push("clear");
@@ -728,7 +730,7 @@
     L.push('label variable entity "Entity code"'); L.push('label variable year "Fiscal year"'); L.push('label variable currency "Reporting currency"');
     L.push('label variable institution_type "Institution type (islamic_bank, takaful_operator, islamic_finance_company...)"');
     cols.forEach(function (c) { L.push("label variable " + nomS(c) + " " + texte(vars[c].libelle_en.slice(0, 80))); });
-    L.push("notes: FATMA Research Data " + D.version + " — " + new Date().toISOString().slice(0, 10));
+    L.push("notes: Islamic Finance Research Data " + D.version + " — " + new Date().toISOString().slice(0, 10));
     L.push("compress");
     return L.join("\n") + "\n";
   }
@@ -766,7 +768,7 @@
   }
   function texteJournal() {
     var L = [], cols = variablesChoisies(), dernier = journalSel[journalSel.length - 1] || {};
-    L.push("FATMA Research Data — sample selection log");
+    L.push("Islamic Finance Research Data — sample selection log");
     L.push("Dataset version: " + D.version + "   Written: " + heure());
     L.push("");
     L.push("FINAL SAMPLE");
@@ -799,18 +801,18 @@
     }); });
     var L = [];
     L.push("HOW TO CITE THE DATA");
-    L.push("FATMA Research Data Platform (" + an + "). Dataset version " + D.version + ". " + url + " (accessed " + vu + ").");
+    L.push("Islamic Finance Research Data (" + an + "). Dataset version " + D.version + ". " + url + " (accessed " + vu + ").");
     L.push("");
     L.push("BibTeX");
-    L.push("@misc{fatma_" + D.version.replace(/[^A-Za-z0-9]/g, "_") + ",");
-    L.push("  title = {{FATMA Research Data Platform}, dataset version " + D.version + "},");
+    L.push("@misc{ifrd_" + D.version.replace(/[^A-Za-z0-9]/g, "_") + ",");
+    L.push("  title = {{Islamic Finance Research Data}, dataset version " + D.version + "},");
     L.push("  year = {" + an + "},");
     L.push("  howpublished = {\\url{" + url + "}},");
     L.push("  note = {Accessed " + vu + "}");
     L.push("}");
     L.push("");
     L.push("RIS");
-    L.push("TY  - DATA"); L.push("TI  - FATMA Research Data Platform, dataset version " + D.version); L.push("PY  - " + an);
+    L.push("TY  - DATA"); L.push("TI  - Islamic Finance Research Data, dataset version " + D.version); L.push("PY  - " + an);
     L.push("UR  - " + url); L.push("Y2  - " + vu); L.push("ER  - ");
     L.push("");
     L.push("OFFICIAL SOURCE DOCUMENTS OF THE SELECTED VALUES (" + ordre.length + ")");
@@ -972,7 +974,7 @@
     ok = ok || ref;
     document.querySelectorAll("main > section.etape, main > .intro").forEach(function (n) { n.hidden = !!ok; });
     if (ok) { try { window.scrollTo(0, 0); } catch (e) { /* no scrolling available: nothing to do */ } }
-    else if (location.hash.length > 1 && !m) { var cible = document.getElementById(location.hash.slice(1)); if (cible) { window.FATMA_OUVRIR(cible.id); cible.scrollIntoView(); } }
+    else if (location.hash.length > 1 && !m) { var cible = document.getElementById(location.hash.slice(1)); if (cible) { window.IFRD_OUVRIR(cible.id); cible.scrollIntoView(); } }
   }
   window.addEventListener("hashchange", route);
 
@@ -1038,7 +1040,7 @@
     if ($("f-gotcha").value) return;            // robot
     var bout = $("f-envoyer"); bout.disabled = true;
     fetch("https://formspree.io/f/mwlpakqj", { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify({ site: "FATMA Research Data (data.clicvia.com)", page: location.href, type: TYPES_MESSAGE[typeMessage],
+      body: JSON.stringify({ site: "Islamic Finance Research Data (data.clicvia.com)", page: location.href, type: TYPES_MESSAGE[typeMessage],
         entite: $("f-entite").value.trim(), variable: $("f-variable").value.trim(), message: message, email: email, version: D.version }) })
       .then(function (r) {
         if (!r.ok) { retour.textContent = t("fEchec"); return; }
@@ -1056,7 +1058,7 @@
   });
 
   // ----- reference set entered by hand (#reference): blind entry, kept on this device, exported as CSV
-  var CLE_REF = "fatma-reference-saisie";
+  var CLE_REF = "ifrd-reference-saisie";
   function saisies() { try { return JSON.parse(lire(CLE_REF) || "{}"); } catch (e) { return {}; } }
   function dessinerReference() {
     var E = D.echantillon_reference || [], S = saisies(), tab = $("ref-table"); tab.textContent = "";
@@ -1086,7 +1088,7 @@
     var S = saisies(), lignes = [["id", "entity", "scope", "year", "variable", "source_id", "page", "value_typed", "unit_printed", "not_found", "dataset_version"]];
     (D.echantillon_reference || []).forEach(function (x) { var v = S[x.id] || {}; lignes.push([x.id, x.entite, x.perimetre, x.annee, x.variable, x.id_source, x.page, v.valeur || "", v.unite || "1", v.introuvable ? 1 : 0, D.version]); });
     var csv = lignes.map(function (l) { return l.map(function (z) { z = String(z === undefined ? "" : z); return /[",\n]/.test(z) ? '"' + z.replace(/"/g, '""') + '"' : z; }).join(","); }).join("\n") + "\n";
-    var a = el("a", { href: URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })), download: "fatma_reference_" + new Date().toISOString().slice(0, 10) + ".csv" });
+    var a = el("a", { href: URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })), download: "ifrd_reference_" + new Date().toISOString().slice(0, 10) + ".csv" });
     document.body.appendChild(a); a.click(); a.remove();
   });
 
@@ -1125,11 +1127,11 @@
     ["Exclusions and refusals", "", [
       "Iraq: excluded by decision of the database owner (23/10/2026): Iraqi banks are not collected, read or shown.",
       "Iran and Syria: not registered (no verifiable official list). Afghanistan: registered, no collection until a sanctions check is done.",
-      "Robots refused: when a company's site refuses robots (robots.txt, anti-robot check page, access denied), the refusal is never bypassed. The company is listed with « ⛔ Robots refused » in front of its name and its official document links; its documents are downloaded by hand.",
+      "Collected manually: when a company's website refuses automated access (robots.txt, anti-robot check page, access denied), the refusal is never bypassed: its official documents are downloaded by hand. These companies are counted in the coverage table (column « Collected manually »).",
       "Official sources only: the companies' own sites and the regulators' lists; robots.txt and terms of use read, polite collection, dated proofs."]],
     ["Comparing banks", "Read the warnings above the preview: currencies, accounting frameworks (AAOIFI, IFRS, local), fiscal year ends, Islamic vs conventional banks, investment accounts presented differently, qualified audit opinions."],
     ["Text variables", "Audit, Sharia, governance and ESG variables are read with fixed rules in the text (no AI): each keeps its page and a short extract. Counts are given only when a sentence states them (never added up from lists). The SDG disclosure index (0-8) measures disclosure, not performance; its scale is version 1, to be confirmed against the specification."],
-    ["Citing the data and versions", "Cite the dataset version shown at the bottom of the page (for example FATMA Research Data, version vYYYYMMDD-xxxxxx). Every version can be rebuilt exactly from the archive. Each value also gives the official document and page it comes from."],
+    ["Citing the data and versions", "Cite the dataset version shown at the bottom of the page (for example Islamic Finance Research Data, version vYYYYMMDD-xxxxxx). Every version can be rebuilt exactly from the archive. Each value also gives the official document and page it comes from."],
     ["Errors and requests", "Use « Report an error or request a variable »: give the bank, the variable and the year if you can. Answers come by e-mail."],
     ["Reference set (for the researcher)", "The page « Reference set » (link at the top) lists a fixed sample of 150 values spread over languages and statements. Type each value as printed in the document, without seeing ours; the downloaded file lets us measure the accuracy of the database by language and by family. Until then, the page « Data quality » shows an independent second reading of the same sample by an AI reader: it is not a human verification."]
   ];

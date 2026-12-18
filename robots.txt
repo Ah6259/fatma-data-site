@@ -1,4 +1,4 @@
-# FATMA Research Data — open to search engines since 18/12/2026 (Ahmed's decision D-021).
+# Islamic Finance Research Data — open to search engines since 18/12/2026 (Ahmed's decision D-021).
 # AI assistants that answer a question and cite their source: welcome
 User-agent: OAI-SearchBot
 User-agent: ChatGPT-User

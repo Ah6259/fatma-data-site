@@ -1,4 +1,4 @@
-/* FATMA Research Data: light first screen (common rule: home page <= ~300 KB before the visitor's first gesture).
+/* Islamic Finance Research Data: light first screen (common rule: home page <= ~300 KB before the visitor's first gesture).
    The database (donnees.js, about 14 MB) and the application are loaded at the first gesture, or at once when
    the address already points to a page (#coverage, #bank=…). The Excel tool (xlsx) is loaded afterwards. */
 (function () {
@@ -67,7 +67,7 @@
 
   function montrer(id) {
     var cible = document.getElementById(id);
-    if (cible && window.FATMA_OUVRIR) window.FATMA_OUVRIR(id);
+    if (cible && window.IFRD_OUVRIR) window.IFRD_OUVRIR(id);
     if (cible && !cible.hidden) { try { cible.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { cible.scrollIntoView(); } }
   }
 
@@ -78,7 +78,7 @@
     if (a && a.getAttribute("href").length > 1 && a.getAttribute("href") === location.hash) montrer(location.hash.slice(1));
   });
 
-  window.FATMA_DEMARRER = demarrer;
+  window.IFRD_DEMARRER = demarrer;
   var bouton = document.getElementById("ouvrir-base");
   if (bouton) bouton.addEventListener("click", function () {
     if (etat === "erreur") { location.reload(); return; }

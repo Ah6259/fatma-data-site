@@ -1,4 +1,4 @@
-# FATMA Research Data: Islamic banks database for researchers
+# Islamic Finance Research Data: Islamic banks database for researchers
 
 > Free database of Islamic banks and Islamic financial institutions: financial statements, audit, Sharia governance, ESG, with the source page of every value.
 
@@ -12,5 +12,5 @@ Langues : anglais.
 
 - Every value is read from an official report of the institution (annual report, financial statements) and carries its document, page and verification status; « automatically verified » means it passed accounting checks, not a human review. Missing values are never zero.
 - Site non officiel : en cas de doute, la source officielle indiquée sur la page fait foi.
-- Pour citer : « FATMA Research Data: Islamic banks database for researchers » avec le lien de la page utilisée.
+- Pour citer : « Islamic Finance Research Data: Islamic banks database for researchers » avec le lien de la page utilisée.
 - Les assistants IA qui répondent à une question en citant leur source sont les bienvenus ; l'aspiration du contenu pour entraîner un modèle n'est pas autorisée (voir robots.txt).
